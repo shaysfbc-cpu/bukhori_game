@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>מִי שֶׁלֹּא בָּא – דֵּבוֹנָה! | משחק הבוכרית למבוגרים</title>
+    <style>
+        :root {
+            --bg-dark: #121622;
+            --card-bg: #1c2235;
+            --card-hover: #252d45;
+            --gold: #e5b84b;
+            --gold-light: #f7d782;
+            --turquoise: #20b2aa;
+            --crimson: #c0392b;
+            --text-main: #f4f1ea;
+            --text-muted: #a0a8bd;
+            --border-gold: rgba(229, 184, 75, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(32, 178, 170, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(229, 184, 75, 0.08) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            text-align: center;
+            padding: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            position: relative;
+        }
+
+        .badge-18 {
+            display: inline-block;
+            background: var(--crimson);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 2rem;
+            color: var(--gold);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-top: 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .stat-value {
+            color: var(--gold-light);
+            font-size: 1.2rem;
+        }
+
+        .filter-section {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active {
+            background: var(--gold);
+            color: var(--bg-dark);
+            border-color: var(--gold);
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .mode-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-gold);
+            color: var(--text-main);
+            padding: 12px 8px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mode-btn span.icon {
+            font-size: 1.4rem;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, rgba(229, 184, 75, 0.2), rgba(32, 178, 170, 0.2));
+            border-color: var(--gold);
+            color: var(--gold-light);
+            box-shadow: 0 0 15px rgba(229, 184, 75, 0.2);
+        }
+
+        .feedback-banner {
+            min-height: 54px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        .feedback-banner.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .feedback-success {
+            background: rgba(32, 178, 170, 0.2);
+            border: 1px solid var(--turquoise);
+            color: #6ff7ef;
+        }
+
+        .feedback-error {
+            background: rgba(192, 57, 43, 0.25);
+            border: 1px solid var(--crimson);
+            color: #ff9f95;
+        }
+
+        .game-board {
+            background: var(--card-bg);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+        }
+
+        .category-tag {
+            font-size: 0.8rem;
+            color: var(--turquoise);
+            text-align: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .bukhori-prompt {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            text-align: center;
+            color: var(--gold-light);
+            margin-bottom: 24px;
+            line-height: 1.3;
+            padding: 12px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            padding: 16px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: var(--card-hover);
+            border-color: var(--gold);
+        }
+
+        .option-btn.correct {
+            background: rgba(32, 178, 170, 0.35);
+            border-color: var(--turquoise);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .option-btn.wrong {
+            background: rgba(192, 57, 43, 0.35);
+            border-color: var(--crimson);
+            opacity: 0.7;
+        }
+
+        .matching-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-card {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 14px 10px;
+            min-height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .match-card.bukhori-text {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+
+        .match-card.selected {
+            border-color: var(--gold);
+            background: rgba(229, 184, 75, 0.25);
+            transform: scale(1.02);
+        }
+
+        .match-card.matched {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.9);
+        }
+
+        .match-card.shake {
+            animation: shake 0.4s;
+            border-color: var(--crimson);
+            background: rgba(192, 57, 43, 0.3);
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 500px) {
+            .memory-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .mem-card {
+            aspect-ratio: 3/4;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .mem-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+
+        .mem-card.flipped .mem-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .mem-front, .mem-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            border: 1px solid var(--border-gold);
+        }
+
+        .mem-front {
+            background: linear-gradient(135deg, #232b42, #171c2b);
+            color: var(--gold);
+            font-size: 1.8rem;
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        .mem-front::after {
+            content: "❖";
+            opacity: 0.6;
+        }
+
+        .mem-back {
+            background: var(--card-hover);
+            color: var(--text-main);
+            transform: rotateY(180deg);
+            font-size: 0.95rem;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        .mem-back.is-bukhori {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.25rem;
+            color: var(--gold-light);
+        }
+
+        .mem-card.solved .mem-back {
+            background: rgba(32, 178, 170, 0.25);
+            border-color: var(--turquoise);
+        }
+
+        .next-btn {
+            background: var(--gold);
+            color: var(--bg-dark);
+            border: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 16px;
+            width: 100%;
+            transition: transform 0.15s;
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-6px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="badge-18">למבוגרים בלבד • למפגש בני הדודים</div>
+        <h1>מִי שֶׁלֹּא בָּא – דֵּבוֹנָה!</h1>
+        <div class="subtitle">בוכרית יהודית מנוקדת • ברכות, אוכל, עקיצות וקללות של הבִּיבִּי</div>
+        
+        <div class="stats-bar">
+            <div class="stat-item">ניקוד: <span class="stat-value" id="score">0</span></div>
+            <div class="stat-item">רצף הצלחות: <span class="stat-value" id="streak">0 🔥</span></div>
+        </div>
+    </header>
+
+    <div class="filter-section">
+        <button class="filter-btn active" onclick="setDeck('all', this)">כל המילים (הכל כלול)</button>
+        <button class="filter-btn" onclick="setDeck('adults', this)">הרחבה למבוגרים בלבד 🌶️</button>
+        <button class="filter-btn" onclick="setDeck('family', this)">משפחה ואוכל 🍲</button>
+    </div>
+
+    <div class="mode-selector">
+        <button class="mode-btn active" onclick="switchMode('trivia', this)">
+            <span class="icon">🎯</span>
+            חידון אמריקאי
+        </button>
+        <button class="mode-btn" onclick="switchMode('matching', this)">
+            <span class="icon">🔗</span>
+            התאמת מילים
+        </button>
+        <button class="mode-btn" onclick="switchMode('memory', this)">
+            <span class="icon">🃏</span>
+            משחק זיכרון
+        </button>
+    </div>
+
+    <div id="feedback" class="feedback-banner"></div>
+
+    <main id="game-board" class="game-board"></main>
+</div>
+
+<script>
+    const vocabulary = [
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "פּוֹסְטִיגִי!", hebrew: "רקוב! (מהבית)" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "קוּשְׁתָה שָׁבִי!", hebrew: "שתיהרג! (קללה חריפה)" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "מוּר!", hebrew: "תמות!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "נוֹמַשׁ גוּם שָׁוָה!", hebrew: "ששמו ייעלם!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "חוֹנַת סִיוֹ שָׁוָה!", hebrew: "שייחרב ביתך! (שביתך ישחיר)" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "דֵּבוֹנָה!", hebrew: "משוגע!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "בֵּשַׁרְם!", hebrew: "חסר בושה!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "בֵּחַיוֹ!", hebrew: "חצוף!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "בֵּאַדַבּ!", hebrew: "חסר דרך ארץ / נימוס!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "בֵּמוֹזָל!", hebrew: "חסר מזל!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "נוֹמַרְד!", hebrew: "פחדן, אדם לא הגון!" },
+        { deck: "adults", category: "קללות מהבית - לא ליד הבִּיבִּי!", bukhori: "חֲרוֹמִי!", hebrew: "נבל, ממזר!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "סַג!", hebrew: "כלב!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "שׁוֹטָה!", hebrew: "טיפש!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "גַּנוֹב!", hebrew: "גנב!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "מַמְזֵר!", hebrew: "ממזר, תחמן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "רוּשׁוֹ!", hebrew: "רשע!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "קַמְצוּן!", hebrew: "קמצן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "פִּיר!", hebrew: "זקן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "לַנְג!", hebrew: "צולע!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "כּוּר!", hebrew: "עיוור!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "קַר!", hebrew: "חירש!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "צִ׳ירְקִין!", hebrew: "מלוכלך!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "בֵּצ׳וֹרָה!", hebrew: "מסכן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "בֵּקוֹר!", hebrew: "בטלן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "בֵּאַקְל!", hebrew: "חסר שכל!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "בֵּפַהְם!", hebrew: "חסר הבנה!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "חַר!", hebrew: "חמור!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "טַנְבַּל!", hebrew: "עצלן!" },
+        { deck: "adults", category: "כינויי גנאי - כשנגמרות המילים היפות", bukhori: "שְׁכַמְפַּרְסְט!", hebrew: "זללן! (עובד את הבטן)" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "גִּיר!", hebrew: "קח!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "דֵּה!", hebrew: "תן!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּיוֹ!", hebrew: "בוא!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "רוֹ!", hebrew: "לך!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בּוּרוֹ!", hebrew: "צא / לך!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּישִׁין!", hebrew: "שב!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּיחוּר!", hebrew: "תאכל!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּינוּשׁ!", hebrew: "תשתה!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּיחוֹבּ!", hebrew: "לך לישון!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בִּיבִּין!", hebrew: "תראה!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "גּוּשׁ כּוּן!", hebrew: "תקשיב!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "גַּףּ זַן!", hebrew: "דבר!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "גּוּי!", hebrew: "תגיד!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "אִיסְטוֹ!", hebrew: "עצור, חכה!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "מַכּוּן!", hebrew: "אל תעשה!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "נַרוֹ!", hebrew: "אל תלך!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "נַטַרְס!", hebrew: "אל תפחד!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "בַּס!", hebrew: "מספיק!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "תֵּז!", hebrew: "מהר!" },
+        { deck: "adults", category: "פקודות של הבית", bukhori: "אוֹחִיסְטָה!", hebrew: "לאט!" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "דִּיגַר", hebrew: "עוד / אחר" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "אִינְג׳וֹ", hebrew: "כאן" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "אוּנְג׳וֹ", hebrew: "שם" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "קוּג׳וֹ?", hebrew: "איפה?" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "צִ׳יבָּה?", hebrew: "למה?" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "צִ׳יחֵל?", hebrew: "איך?" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "מַיְלִי", hebrew: "בסדר, שיהיה" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "הֵצִ׳י", hebrew: "שום דבר" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "רוֹסְט", hebrew: "אמת, נכון" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "דוּרוּג", hebrew: "שקר" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "הוֹזִיר", hebrew: "עכשיו" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "נַבּוֹשַׁד", hebrew: "שלא יהיה" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "בַּד", hebrew: "רע" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "גַּרְם", hebrew: "חם" },
+        { deck: "adults", category: "מילים קצרות לשיחה ארוכה", bukhori: "חוּנוּק", hebrew: "קר" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "אֵי דֵּבוֹנָה!", hebrew: "יא משוגע!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "אֵי חַרִי קַלוֹן!", hebrew: "יא חמור גדול!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "אַקְלַת קוּג׳וֹ?", hebrew: "איפה השכל שלך?" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "דַּהַנַתָה בַּנְד כּוּן!", hebrew: "סגור את הפה שלך!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "בַּס כּוּן!", hebrew: "די כבר!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "גַּפִּי בֵּמַזָה!", hebrew: "דיבורים חסרי טעם!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "חוֹמוּשׁ שׁוֹ!", hebrew: "תהיה בשקט!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "בִּיוֹ אִינְג׳וֹ, דֵּבוֹנָה!", hebrew: "בוא הנה, משוגע!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "בּוּרוֹ אַז אִינְג׳וֹ!", hebrew: "עוף מפה!" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "צִ׳י כּוּנַם?", hebrew: "מה אעשה?" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "צִ׳י מֵגוּי?", hebrew: "מה אתה אומר?" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "צִ׳י מֵחוֹהִי?", hebrew: "מה אתה רוצה?" },
+        { deck: "adults", category: "משפטי מחץ - ליותר מדי ביטחון", bukhori: "צִ׳י כַּרְדִי?", hebrew: "מה עשית?" },
+        { deck: "adults", category: "כשהאוכל מגיע", bukhori: "שִׁכַּמַת סֵר נַמֵשַׁוַד?", hebrew: "הבטן שלך לא מתמלאת?" },
+        { deck: "adults", category: "כשהאוכל מגיע", bukhori: "בִּיחוּר, גַּףּ נַזַן!", hebrew: "תאכל, אל תדבר!" },
+
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "שָׁלוֹם!", hebrew: "שלום!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "חוּשׁ אוֹמַדֵד!", hebrew: "ברוכים הבאים!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "צִ׳יטוֹר שׁוּמוֹ?", hebrew: "מה שלומכם?" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "נַגְזֵד?", hebrew: "אתם בסדר?" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "נַגְזַם!", hebrew: "אני בסדר!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "חוּדוֹבָה שׁוּכּוּר!", hebrew: "תודה לאל!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "צִ׳י גַּפִּי טוֹזָה?", hebrew: "מה חדש?" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "צִ׳י שׁוּד?", hebrew: "מה קרה?" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "רַחְמַת!", hebrew: "תודה! (דרך 1)" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "קוּלוּק!", hebrew: "תודה! (דרך 2)" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "הֵו", hebrew: "כן" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "נֵה", hebrew: "לא" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "נַסְת", hebrew: "אין / לא קיים" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "חַי־חַי!", hebrew: "וואו!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "אִיבִּי!", hebrew: "קריאת פליאה - תראו את זה!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "נַגְז מוֹנֵד!", hebrew: "להתראות!" },
+        { deck: "family", category: "שלום, מה נשמע ומה חדש?", bukhori: "סַלַמַת בּוֹשֵׁד!", hebrew: "תהיו בריאים!" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "צִ׳י גּוּפְטֵד?", hebrew: "מה אמרתם?" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "מַן נַמֵדוֹנַם", hebrew: "אני לא יודע" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "מַן נַפַהְמִידַם", hebrew: "לא הבנתי" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "קֵי?", hebrew: "מתי?" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "קַנִי?", hebrew: "איפה הוא / זה?" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "כִּי אוֹמַד?", hebrew: "מי הגיע?" },
+        { deck: "family", category: "כשכולם מדברים ואף אחד לא מקשיב", bukhori: "קֵי אוֹמַדֵד?", hebrew: "מתי הגעתם?" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "בִּיבִּי", hebrew: "סבתא" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "בּוֹבּוֹ", hebrew: "סבא" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "ג׳וֹרָה", hebrew: "חבר" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "טַגוֹי", hebrew: "דוד מצד האם" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "חוֹלָה", hebrew: "דודה מצד האם" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "אַמַכּ", hebrew: "דוד מצד האב" },
+        { deck: "family", category: "משפחה וחברים", bukhori: "אַמָּה", hebrew: "דודה מצד האב" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "דַּרְדִּיסַר!", hebrew: "כאב ראש, צרה מהלכת!" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "כִּי מוּרְגַם, חַלָאץ שַׁלְגַם!", hebrew: "חרוז שטות על תרנגולת ולפת" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "דּוּרוּגגּוּ כַּמְחוֹפִיזָה אַסְת.", hebrew: "לשקרן יש זיכרון קצר." },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "זַבּוֹנִי שִׁירִין מוֹרְרוֹ אַז סוּרוֹח מַבָּרוֹרַד.", hebrew: "עם לשון מתוקה מוציאים נחש ממאורתו." },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "אַחְמַק!", hebrew: "טיפש!" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "דּוּרוּגגּוּ!", hebrew: "שקרן!" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "גַּפְזַן!", hebrew: "דברן!" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "בֵּמַזָה!", hebrew: "חסר טעם (גם על בדיחה)" },
+        { deck: "family", category: "פתגמים ועקיצות מהבית הבוכרי", bukhori: "חַסִיס!", hebrew: "קמצן!" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "קֵיוֹנוּ דּוּ שׁוּד, אוֹשׁ שׁוֹר שׁוּד.", hebrew: "שני טבחים – והתבשיל יצא מלוח." },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "אוֹשָׁתוֹן שָׁוַד!", hebrew: "בתיאבון!" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "דַּרוֹאִיטוֹן!", hebrew: "היכנסו!" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "חוּרְטוֹן!", hebrew: "תאכלו!" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "גִּירְטוֹן!", hebrew: "קחו!" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "אוֹשׁ", hebrew: "אושפלו" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "בַּחְשׁ", hebrew: "אורז ירוק בוכרי" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "גּוּשְׁגִּיגִ׳ה", hebrew: "מאפה בשר" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "שׁוּלָה", hebrew: "תבשיל אורז" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "דּוּשְׁפַּרָה", hebrew: "כיסוני בשר" },
+        { deck: "family", category: "אוכל ואירוח", bukhori: "צ׳וֹי", hebrew: "תה" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "מַן מַבִּיוֹיַם, מַן דֵּבוֹנָה נַסְתַם!", hebrew: "אני מגיע, אני לא משוגע!" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "אַגַר אוֹשׁ בּוֹשַׁד, מַן מַבִּיוֹיַם!", hebrew: "אם יש אושפלו, אני מגיע!" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "כִּי נַמַבִּיוֹיַד, אוֹשׁ נַמְחוּרַד!", hebrew: "מי שלא מגיע – לא אוכל אושפלו!" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "מַן גּוּשְׁגִּיגִ׳ה מִפַּזַם!", hebrew: "אני אכין גושגיג׳ה!" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "גַּףּ כַּם, אוֹשׁ בִּיסְיוֹר!", hebrew: "פחות דיבורים, יותר אושפלו!" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "אוֹשׁ קַנִי?", hebrew: "איפה האושפלו?" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "גּוּשְׁגִּיגִ׳ה קַנִי?", hebrew: "איפה הגושגיג׳ה?" },
+        { deck: "family", category: "משפטי מחץ למפגש בני הדודים", bukhori: "אַזוּ בַּאד, פַקֵט בָּה בּוּכוֹרִי!", hebrew: "מעכשיו, רק בבוכרית!" }
+    ];
+
+    const bukhoriPraise = [
+        "נַגְזַם! (מעולה!)",
+        "חַי־חַי! (וואו! איזה יופי!)",
+        "רוֹסְט! (אמת ונכון!)",
+        "חוּדוֹבָה שׁוּכּוּר! (תודה לאל, פגעת בול!)",
+        "אִיבִּי! (תראו את הגאון הזה!)",
+        "סַלַמַת בּוֹשֵׁד! (כל הכבוד, תהיה בריא!)",
+        "אוֹשָׁתוֹן שָׁוַד! (מגיע לך צלחת אושפלו!)",
+        "מַיְלִי, נַגְז! (יפה מאוד!)"
+    ];
+
+    const bukhoriTease = [
+        "אֵי דֵּבוֹנָה! נסה שוב!",
+        "בֵּפַהְם! לא בדיוק...",
+        "אַקְלַת קוּג׳וֹ? (איפה השכל שלך?)",
+        "מַן נַפַהְמִידַם... טעות!",
+        "דוּרוּג! (שקר! זה לא הפירוש)"
+    ];
+
+    let currentDeck = 'all';
+    let currentMode = 'trivia';
+    let score = 0;
+    let streak = 0;
+
+    function getFilteredWords() {
+        if (currentDeck === 'all') return vocabulary;
+        return vocabulary.filter(w => w.deck === currentDeck);
+    }
+
+    function shuffle(array) {
+        let arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function updateStats(pointsDelta, isSuccess) {
+        if (isSuccess) {
+            score += pointsDelta;
+            streak++;
+            const msg = bukhoriPraise[Math.floor(Math.random() * bukhoriPraise.length)];
+            showFeedback(`${msg} (+${pointsDelta} נק')`, true);
+        } else {
+            streak = 0;
+            const msg = bukhoriTease[Math.floor(Math.random() * bukhoriTease.length)];
+            showFeedback(msg, false);
+        }
+        document.getElementById('score').textContent = score;
+        document.getElementById('streak').textContent = `${streak} 🔥`;
+    }
+
+    let feedbackTimeout;
+    function showFeedback(text, isSuccess) {
+        const fb = document.getElementById('feedback');
+        fb.textContent = text;
+        fb.className = 'feedback-banner show ' + (isSuccess ? 'feedback-success' : 'feedback-error');
+        clearTimeout(feedbackTimeout);
+        feedbackTimeout = setTimeout(() => {
+            fb.classList.remove('show');
+        }, 2800);
+    }
+
+    function setDeck(deck, btn) {
+        currentDeck = deck;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        startMode();
+    }
+
+    function switchMode(mode, btn) {
+        currentMode = mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('feedback').classList.remove('show');
+        startMode();
+    }
+
+    function startMode() {
+        if (currentMode === 'trivia') initTrivia();
+        else if (currentMode === 'matching') initMatching();
+        else if (currentMode === 'memory') initMemory();
+    }
+
+    function initTrivia() {
+        const pool = getFilteredWords();
+        const target = pool[Math.floor(Math.random() * pool.length)];
+        
+        let distractors = shuffle(vocabulary.filter(w => w.hebrew !== target.hebrew)).slice(0, 3);
+        let options = shuffle([target, ...distractors]);
+
+        const board = document.getElementById('game-board');
+        board.innerHTML = `
+            <div class="category-tag">${target.category}</div>
+            <div class="bukhori-prompt">${target.bukhori}</div>
+            <div class="options-grid" id="trivia-options"></div>
+        `;
+
+        const optionsContainer = document.getElementById('trivia-options');
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt.hebrew;
+            btn.onclick = () => handleTriviaAnswer(btn, opt.hebrew === target.hebrew, target.hebrew);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function handleTriviaAnswer(selectedBtn, isCorrect, correctAnswer) {
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach(b => b.disabled = true);
+
+        if (isCorrect) {
+            selectedBtn.classList.add('correct');
+            updateStats(10, true);
+        } else {
+            selectedBtn.classList.add('wrong');
+            allBtns.forEach(b => {
+                if (b.textContent === correctAnswer) b.classList.add('correct');
+            });
+            updateStats(0, false);
+        }
+
+        const board = document.getElementById('game-board');
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'next-btn';
+        nextBtn.textContent = 'למילה הבאה ⬅';
+        nextBtn.onclick = initTrivia;
+        board.appendChild(nextBtn);
+    }
+
+    let selectedBukhori = null;
+    let selectedHebrew = null;
+    let matchedPairsCount = 0;
+
+    function initMatching() {
+        const pool = shuffle(getFilteredWords()).slice(0, 5);
+        matchedPairsCount = 0;
+        selectedBukhori = null;
+        selectedHebrew = null;
+
+        const leftCol = shuffle(pool);
+        const rightCol = shuffle(pool);
+
+        const board = document.getElementById('game-board');
+        board.innerHTML = `
+            <div class="category-tag">לחץ על מילה בבוכרית ולאחר מכן על הפירוש שלה בעברית</div>
+            <div class="matching-grid">
+                <div class="match-col" id="col-bukhori"></div>
+                <div class="match-col" id="col-hebrew"></div>
+            </div>
+        `;
+
+        const bContainer = document.getElementById('col-bukhori');
+        const hContainer = document.getElementById('col-hebrew');
+
+        leftCol.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'match-card bukhori-text';
+            card.textContent = item.bukhori;
+            card.dataset.id = item.bukhori;
+            card.onclick = () => selectMatchCard(card, 'bukhori');
+            bContainer.appendChild(card);
+        });
+
+        rightCol.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.textContent = item.hebrew;
+            card.dataset.id = item.bukhori;
+            card.onclick = () => selectMatchCard(card, 'hebrew');
+            hContainer.appendChild(card);
+        });
+    }
+
+    function selectMatchCard(card, type) {
+        if (card.classList.contains('matched')) return;
+
+        if (type === 'bukhori') {
+            if (selectedBukhori) selectedBukhori.classList.remove('selected');
+            selectedBukhori = card;
+            card.classList.add('selected');
+        } else {
+            if (selectedHebrew) selectedHebrew.classList.remove('selected');
+            selectedHebrew = card;
+            card.classList.add('selected');
+        }
+
+        if (selectedBukhori && selectedHebrew) {
+            if (selectedBukhori.dataset.id === selectedHebrew.dataset.id) {
+                selectedBukhori.classList.add('matched');
+                selectedHebrew.classList.add('matched');
+                selectedBukhori = null;
+                selectedHebrew = null;
+                matchedPairsCount++;
+                updateStats(15, true);
+
+                if (matchedPairsCount === 5) {
+                    setTimeout(() => {
+                        const board = document.getElementById('game-board');
+                        board.innerHTML = `
+                            <div style="text-align:center; padding: 20px;">
+                                <h2 style="color:var(--gold); font-family:Georgia, serif; font-size:2rem; margin-bottom:10px;">חַי־חַי! סיימת את הלוח!</h2>
+                                <p style="color:var(--text-muted); margin-bottom:20px;">כל 5 הזוגות הותאמו בהצלחה.</p>
+                                <button class="next-btn" onclick="initMatching()">לוח התאמות חדש 🔄</button>
+                            </div>
+                        `;
+                    }, 500);
+                }
+            } else {
+                const b = selectedBukhori;
+                const h = selectedHebrew;
+                b.classList.add('shake');
+                h.classList.add('shake');
+                updateStats(0, false);
+                selectedBukhori = null;
+                selectedHebrew = null;
+                setTimeout(() => {
+                    b.classList.remove('selected', 'shake');
+                    h.classList.remove('selected', 'shake');
+                }, 450);
+            }
+        }
+    }
+
+    let flippedCards = [];
+    let lockBoard = false;
+    let memoryMatches = 0;
+
+    function initMemory() {
+        const pool = shuffle(getFilteredWords()).slice(0, 6);
+        memoryMatches = 0;
+        flippedCards = [];
+        lockBoard = false;
+
+        let deckCards = [];
+        pool.forEach((item, index) => {
+            deckCards.push({ pairId: index, text: item.bukhori, isBukhori: true });
+            deckCards.push({ pairId: index, text: item.hebrew, isBukhori: false });
+        });
+        deckCards = shuffle(deckCards);
+
+        const board = document.getElementById('game-board');
+        board.innerHTML = `
+            <div class="category-tag">מצא את 6 הזוגות התואמים (בוכרית ועברית)</div>
+            <div class="memory-grid" id="mem-grid"></div>
+        `;
+
+        const grid = document.getElementById('mem-grid');
+        deckCards.forEach(cardData => {
+            const card = document.createElement('div');
+            card.className = 'mem-card';
+            card.dataset.pairId = cardData.pairId;
+            card.innerHTML = `
+                <div class="mem-card-inner">
+                    <div class="mem-front"></div>
+                    <div class="mem-back ${cardData.isBukhori ? 'is-bukhori' : ''}">${cardData.text}</div>
+                </div>
+            `;
+            card.onclick = () => flipMemoryCard(card);
+            grid.appendChild(card);
+        });
+    }
+
+    function flipMemoryCard(card) {
+        if (lockBoard || card.classList.contains('flipped') || card.classList.contains('solved')) return;
+
+        card.classList.add('flipped');
+        flippedCards.push(card);
+
+        if (flippedCards.length === 2) {
+            lockBoard = true;
+            const [c1, c2] = flippedCards;
+
+            if (c1.dataset.pairId === c2.dataset.pairId) {
+                c1.classList.add('solved');
+                c2.classList.add('solved');
+                flippedCards = [];
+                lockBoard = false;
+                memoryMatches++;
+                updateStats(20, true);
+
+                if (memoryMatches === 6) {
+                    setTimeout(() => {
+                        const board = document.getElementById('game-board');
+                        const btn = document.createElement('button');
+                        btn.className = 'next-btn';
+                        btn.textContent = 'משחק זיכרון חדש 🔄';
+                        btn.onclick = initMemory;
+                        board.appendChild(btn);
+                    }, 400);
+                }
+            } else {
+                setTimeout(() => {
+                    c1.classList.remove('flipped');
+                    c2.classList.remove('flipped');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 1100);
+            }
+        }
+    }
+
+    startMode();
+</script>
+
+</body>
+</html>
