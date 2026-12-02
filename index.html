@@ -337,6 +337,30 @@
             background: rgba(192, 57, 43, 0.3);
         }
 
+        /* Shows the exact tap/click location during the matching game. */
+        .tap-finger {
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            font-size: 2rem;
+            line-height: 1;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-12%, -72%) scale(.8);
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,.55));
+            will-change: transform, opacity;
+        }
+        .tap-finger.show {
+            animation: tapFingerPop .55s ease-out forwards;
+        }
+        @keyframes tapFingerPop {
+            0% { opacity: 0; transform: translate(-12%, -72%) scale(.65); }
+            22% { opacity: 1; transform: translate(-12%, -72%) scale(1.12); }
+            55% { opacity: 1; transform: translate(-12%, -72%) scale(1); }
+            100% { opacity: 0; transform: translate(-12%, -72%) scale(.95); }
+        }
+
         .memory-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -705,7 +729,9 @@
     <main id="game-board" class="game-board"></main>
 </div>
 
-<div id="tutorial-overlay" class="tutorial-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+<div id="tap-finger" class="tap-finger" aria-hidden="true">👆</div>
+
+    <div id="tutorial-overlay" class="tutorial-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
     <div class="tutorial-card">
         <div class="tutorial-icon" id="tutorial-icon">🎯</div>
         <h2 id="tutorial-title">איך משחקים?</h2>
@@ -1052,6 +1078,24 @@
     let selectedBukhori = null;
     let selectedHebrew = null;
     let matchedPairsCount = 0;
+
+    // Display a brief finger marker exactly where the user taps/clicks a matching card.
+    (function enableMatchingTapMarker() {
+        const marker = document.getElementById('tap-finger');
+        if (!marker) return;
+        let hideTimer;
+        document.addEventListener('pointerdown', (event) => {
+            if (!event.target.closest('.match-card')) return;
+            marker.style.left = event.clientX + 'px';
+            marker.style.top = event.clientY + 'px';
+            marker.classList.remove('show');
+            // Restart the animation even when the same card is tapped repeatedly.
+            void marker.offsetWidth;
+            marker.classList.add('show');
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => marker.classList.remove('show'), 600);
+        }, { passive: true });
+    })();
 
     function initMatching() {
         const pool = shuffle(getFilteredWords()).slice(0, 5);
