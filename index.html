@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>מִי שֶׁלֹּא בָּא – דֵּבוֹנָה! | משחק הבוכרית למבוגרים</title>
     <style>
         :root {
@@ -25,6 +25,11 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
             background-color: var(--bg-dark);
@@ -33,18 +38,27 @@
                 radial-gradient(circle at 85% 85%, rgba(229, 184, 75, 0.08) 0%, transparent 40%);
             color: var(--text-main);
             min-height: 100vh;
+            min-height: 100dvh;
+            height: auto;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            padding: 16px;
+            align-items: stretch;
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            padding: max(12px, env(safe-area-inset-top)) 12px
+                     calc(28px + env(safe-area-inset-bottom));
         }
 
         .container {
             width: 100%;
             max-width: 680px;
             display: flex;
+            flex: 0 0 auto;
             flex-direction: column;
             gap: 16px;
+            margin: 0 auto;
         }
 
         header {
@@ -203,10 +217,12 @@
             border: 1px solid var(--border-gold);
             border-radius: 16px;
             padding: 20px;
-            min-height: 360px;
+            min-height: 0;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
+            overflow: visible;
+            scroll-margin-bottom: 24px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.45);
         }
 
@@ -220,7 +236,7 @@
 
         .bukhori-prompt {
             font-family: Georgia, 'Times New Roman', serif;
-            font-size: 2.3rem;
+            font-size: clamp(1.55rem, 6vw, 2.3rem);
             font-weight: 700;
             text-align: center;
             color: var(--gold-light);
@@ -271,8 +287,8 @@
 
         .matching-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
         }
 
         .match-col {
@@ -286,7 +302,9 @@
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 10px;
             padding: 14px 10px;
+            min-width: 0;
             min-height: 64px;
+            overflow-wrap: anywhere;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -416,6 +434,165 @@
 
         .next-btn:active {
             transform: scale(0.98);
+        }
+
+
+        /* Mobile and embedded-browser layout: keep the full game scrollable. */
+        @media (max-width: 600px) {
+            body {
+                padding-left: 10px;
+                padding-right: 10px;
+                gap: 12px;
+            }
+
+            .container {
+                gap: 12px;
+                width: 100%;
+            }
+
+            header {
+                padding: 14px 12px;
+            }
+
+            h1 {
+                font-size: clamp(1.45rem, 7vw, 2rem);
+            }
+
+            .stats-bar {
+                gap: 8px;
+                padding: 9px 10px;
+            }
+
+            .stat-item {
+                font-size: 0.88rem;
+                gap: 4px;
+            }
+
+            .stat-value {
+                font-size: 1.05rem;
+            }
+
+            .filter-section {
+                gap: 7px;
+            }
+
+            .filter-btn {
+                max-width: 100%;
+                padding: 8px 11px;
+                font-size: 0.82rem;
+                white-space: normal;
+            }
+
+            .mode-selector {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            .mode-btn {
+                min-width: 0;
+                min-height: 88px;
+                padding: 10px 5px;
+                font-size: clamp(0.76rem, 3.4vw, 0.95rem);
+                overflow-wrap: anywhere;
+            }
+
+            .mode-btn span.icon {
+                font-size: 1.3rem;
+            }
+
+            .game-board {
+                padding: 16px 12px;
+                border-radius: 14px;
+            }
+
+            .bukhori-prompt {
+                margin-bottom: 18px;
+                padding: 12px 8px;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+
+            .options-grid {
+                gap: 10px;
+            }
+
+            .option-btn {
+                min-height: 60px;
+                padding: 14px 12px;
+                font-size: clamp(1rem, 4vw, 1.1rem);
+                line-height: 1.35;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                touch-action: manipulation;
+            }
+
+            .matching-grid {
+                gap: 8px;
+            }
+
+            .match-col {
+                min-width: 0;
+                gap: 8px;
+            }
+
+            .match-card {
+                min-height: 62px;
+                padding: 12px 6px;
+                font-size: clamp(0.82rem, 3.6vw, 1rem);
+                line-height: 1.35;
+                overflow-wrap: anywhere;
+            }
+
+            .match-card.bukhori-text {
+                font-size: clamp(1rem, 4.5vw, 1.3rem);
+            }
+
+            .memory-grid {
+                gap: 8px;
+            }
+
+            .mem-back {
+                font-size: clamp(0.75rem, 3.2vw, 0.95rem);
+                overflow-wrap: anywhere;
+            }
+
+            .mem-back.is-bukhori {
+                font-size: clamp(0.9rem, 4vw, 1.2rem);
+            }
+
+            .next-btn {
+                min-height: 56px;
+                margin-bottom: 4px;
+                touch-action: manipulation;
+            }
+
+            .feedback-banner {
+                font-size: 1rem;
+                line-height: 1.4;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .mode-selector {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .matching-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .game-board {
+                padding: 14px 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
 
         @keyframes shake {
