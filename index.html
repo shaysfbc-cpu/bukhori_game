@@ -569,6 +569,71 @@
             }
         }
 
+        /* Compact phone layout: keep filters, modes and the active game visible together. */
+        @media (max-width: 600px) {
+            body {
+                padding: max(5px, env(safe-area-inset-top)) 8px
+                         calc(8px + env(safe-area-inset-bottom));
+            }
+            .container { gap: 7px; }
+            header { padding: 7px 9px; border-radius: 11px; }
+            .badge-18 { font-size: 0.62rem; padding: 1px 7px; margin-bottom: 2px; }
+            h1 { font-size: clamp(1.05rem, 5vw, 1.35rem); margin-bottom: 1px; }
+            .subtitle { display: none; }
+            .stats-bar { margin-top: 5px; padding: 4px 8px; border-radius: 8px; }
+            .stat-item { font-size: 0.78rem; }
+            .stat-value { font-size: 0.9rem; }
+            .filter-section { gap: 5px; }
+            .filter-btn { padding: 5px 8px; font-size: 0.72rem; line-height: 1.2; }
+            .mode-selector { gap: 5px; }
+            .mode-btn { min-height: 58px; padding: 5px 3px; gap: 1px; border-radius: 9px; font-size: 0.76rem; }
+            .mode-btn span.icon { font-size: 1.05rem; }
+            .feedback-banner { min-height: 0; padding: 0; font-size: 0.82rem; border: 0; }
+            .feedback-banner.show { min-height: 30px; padding: 5px 8px; border: 1px solid currentColor; }
+            .game-board { padding: 9px 8px; border-radius: 11px; }
+            .category-tag { font-size: 0.72rem; margin-bottom: 5px; line-height: 1.25; }
+            .bukhori-prompt { font-size: clamp(1.25rem, 5.5vw, 1.65rem); margin-bottom: 9px; padding: 7px 5px; }
+            .options-grid { gap: 6px; }
+            .option-btn { min-height: 46px; padding: 8px 7px; font-size: 0.9rem; line-height: 1.2; }
+            .matching-grid { gap: 6px; }
+            .match-col { gap: 6px; }
+            .match-card { min-height: 46px; padding: 6px 4px; font-size: 0.78rem; line-height: 1.2; border-radius: 8px; }
+            .match-card.bukhori-text { font-size: clamp(0.88rem, 3.8vw, 1.08rem); }
+            .memory-grid { gap: 6px; }
+            .mem-back { font-size: 0.72rem; padding: 4px; }
+            .mem-back.is-bukhori { font-size: 0.95rem; }
+            .next-btn { min-height: 46px; margin-top: 8px; padding: 9px 12px; font-size: 0.95rem; }
+        }
+
+        .tutorial-overlay {
+            position: fixed; inset: 0; z-index: 1000;
+            display: flex; align-items: center; justify-content: center;
+            padding: 16px; background: rgba(5, 8, 15, 0.82);
+        }
+        .tutorial-overlay[hidden] { display: none; }
+        .tutorial-card {
+            width: min(100%, 420px); padding: 22px 18px; text-align: center;
+            background: var(--card-bg); border: 1px solid var(--gold);
+            border-radius: 18px; box-shadow: 0 18px 55px rgba(0,0,0,.55);
+        }
+        .tutorial-icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .tutorial-card h2 { color: var(--gold-light); font-size: 1.35rem; margin-bottom: 10px; }
+        .tutorial-card p { color: var(--text-main); line-height: 1.55; margin-bottom: 14px; }
+        .tutorial-demo { display:flex; justify-content:center; align-items:center; gap:10px; margin:12px 0 18px; }
+        .tutorial-demo span { background:var(--card-hover); border:1px solid var(--border-gold); border-radius:10px; padding:10px; }
+        .tutorial-hand { display:inline-block; font-size:2rem; animation: handTap 1s ease-in-out infinite; }
+        .match-hint { display:flex; justify-content:center; align-items:center; gap:7px; }
+        .match-hint .tutorial-hand { font-size:1.25rem; }
+        @keyframes handTap {
+            0%,100% { transform:translateY(0) scale(1); }
+            50% { transform:translateY(5px) scale(1.12); }
+        }
+        @media (max-width: 600px) {
+            .tutorial-card { padding: 17px 14px; }
+            .tutorial-card h2 { font-size: 1.15rem; }
+            .tutorial-card p { font-size: .92rem; }
+        }
+
         @media (max-width: 360px) {
             .mode-selector {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -638,6 +703,16 @@
     <div id="feedback" class="feedback-banner"></div>
 
     <main id="game-board" class="game-board"></main>
+</div>
+
+<div id="tutorial-overlay" class="tutorial-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-card">
+        <div class="tutorial-icon" id="tutorial-icon">🎯</div>
+        <h2 id="tutorial-title">איך משחקים?</h2>
+        <p id="tutorial-description"></p>
+        <div class="tutorial-demo" id="tutorial-demo"></div>
+        <button class="next-btn" id="tutorial-start">הבנתי, מתחילים!</button>
+    </div>
 </div>
 
 <script>
@@ -874,11 +949,58 @@
         startMode();
     }
 
-    function startMode() {
+    const tutorialCopy = {
+        trivia: {
+            icon: '🎯', title: 'חידון אמריקאי',
+            description: 'מוצגת מילה בבוכרית. בחר/י את הפירוש הנכון בעברית מתוך ארבע תשובות. לאחר הבחירה תופיע אפשרות לעבור למילה הבאה.',
+            demo: '<span>מילה בבוכרית</span><b>👆</b><span>בחרו פירוש נכון</span>'
+        },
+        matching: {
+            icon: '🔗', title: 'התאמת מילים',
+            description: 'בחר/י תחילה מילה אחת בבוכרית, ואז לחץ/י על הפירוש המתאים לה בעברית. ממשיכים כך עד שכל הזוגות מותאמים.',
+            demo: '<span>מילה בבוכרית</span><b>👆</b><span>הפירוש בעברית</span>'
+        },
+        memory: {
+            icon: '🃏', title: 'משחק זיכרון',
+            description: 'הפוך/י בכל פעם שני קלפים. המטרה היא למצוא זוגות שבהם מופיעים הביטוי בבוכרית והפירוש שלו בעברית.',
+            demo: '<span>🂠 הפוך קלף</span><b>👆</b><span>מצא את הזוג</span>'
+        }
+    };
+
+    function tutorialKey(mode) { return 'bukhori-tutorial-seen-' + mode; }
+
+    function showModeTutorial() {
+        let alreadySeen = false;
+        try { alreadySeen = localStorage.getItem(tutorialKey(currentMode)) === 'yes'; } catch (e) {}
+        if (alreadySeen) return false;
+
+        const info = tutorialCopy[currentMode];
+        document.getElementById('tutorial-icon').textContent = info.icon;
+        document.getElementById('tutorial-title').textContent = info.title;
+        document.getElementById('tutorial-description').textContent = info.description;
+        document.getElementById('tutorial-demo').innerHTML = info.demo;
+        document.getElementById('tutorial-overlay').hidden = false;
+        return true;
+    }
+
+    document.getElementById('tutorial-start').addEventListener('click', () => {
+        try { localStorage.setItem(tutorialKey(currentMode), 'yes'); } catch (e) {}
+        document.getElementById('tutorial-overlay').hidden = true;
+        runCurrentMode();
+    });
+
+    function runCurrentMode() {
         if (currentMode === 'trivia') initTrivia();
         else if (currentMode === 'matching') initMatching();
         else if (currentMode === 'memory') initMemory();
     }
+
+    function startMode() {
+        if (showModeTutorial()) return;
+        runCurrentMode();
+    }
+
+
 
     function initTrivia() {
         const pool = getFilteredWords();
@@ -942,7 +1064,7 @@
 
         const board = document.getElementById('game-board');
         board.innerHTML = `
-            <div class="category-tag">לחץ על מילה בבוכרית ולאחר מכן על הפירוש שלה בעברית</div>
+            <div class="category-tag match-hint" id="matching-hint"><span class="tutorial-hand" aria-hidden="true">👆</span><span>בחר מילה בבוכרית ואז את הפירוש בעברית</span></div>
             <div class="matching-grid">
                 <div class="match-col" id="col-bukhori"></div>
                 <div class="match-col" id="col-hebrew"></div>
@@ -978,10 +1100,14 @@
             if (selectedBukhori) selectedBukhori.classList.remove('selected');
             selectedBukhori = card;
             card.classList.add('selected');
+            const hint = document.getElementById('matching-hint');
+            if (hint) hint.innerHTML = '<span class="tutorial-hand" aria-hidden="true">👆</span><span>מצוין! עכשיו בחר את הפירוש בעברית</span>';
         } else {
             if (selectedHebrew) selectedHebrew.classList.remove('selected');
             selectedHebrew = card;
             card.classList.add('selected');
+            const hint = document.getElementById('matching-hint');
+            if (hint && !selectedBukhori) hint.innerHTML = '<span class="tutorial-hand" aria-hidden="true">👆</span><span>בחר קודם מילה בבוכרית</span>';
         }
 
         if (selectedBukhori && selectedHebrew) {
@@ -990,6 +1116,8 @@
                 selectedHebrew.classList.add('matched');
                 selectedBukhori = null;
                 selectedHebrew = null;
+                const hint = document.getElementById('matching-hint');
+                if (hint) hint.innerHTML = '<span class="tutorial-hand" aria-hidden="true">👆</span><span>המשך לבחור זוג נוסף</span>';
                 matchedPairsCount++;
                 updateStats(15, true);
 
@@ -1013,6 +1141,8 @@
                 updateStats(0, false);
                 selectedBukhori = null;
                 selectedHebrew = null;
+                const hint = document.getElementById('matching-hint');
+                if (hint) hint.innerHTML = '<span class="tutorial-hand" aria-hidden="true">👆</span><span>נסה שוב: בחר מילה בבוכרית ואז פירוש</span>';
                 setTimeout(() => {
                     b.classList.remove('selected', 'shake');
                     h.classList.remove('selected', 'shake');
